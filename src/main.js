@@ -6,7 +6,7 @@ import {update_building , get_tda_effect} from "./building.js";
 import {LoadAchievement,getAchievement , RefreshLockedContent} from "./achievement.js";
 import {ReloadInfluMilestones} from "./influence.js";
 import Decimal from "./break_eternity.js";
-const GAME_VERSION = 'V0.17a';
+const GAME_VERSION = 'V0.18';
 let player ={
     time:{
         cur:new Decimal(0),//存储单位:分钟
@@ -59,6 +59,10 @@ let player ={
         stats:{
             wh:new Decimal(0),//workhour
             cnt:new Decimal(0),//小猫总量
+            cnt_r:{
+                1:new Decimal(0),//基础境界
+                2:new Decimal(0),//绿色境界
+            }
         },//统计数据
         birt:new Decimal(0),//小猫生育率(c/m)
     },
@@ -78,6 +82,7 @@ let player ={
         cur:1,//目前查看的探索区域(最高prog+1)
         b_mul:new Decimal(1),//突破乘数
         //概率:现场计算
+        prate:101,
     },
     build:{
         wh:new Decimal(1),//建筑工时
@@ -89,6 +94,7 @@ let player ={
         level:{
             tda:new Decimal(0),//time distort arrya
             btf:new Decimal(0),//battle training field
+            alc:new Decimal(0),//alchemy
         },
 //0待机1工作中//time distorting array@乱时法阵
     },
@@ -107,14 +113,10 @@ let player ={
     resources:{
         ore:new Decimal(0),
         herb:new Decimal(0),
+        pellet:new Decimal(0),
     },
 }
 function complete_data(){
-    //0.07↓
-    if(!player.work.explore) player.work.explore = new Decimal(0);
-    if(!player.explore) player.explore = {wh:new Decimal(0),trt:new Decimal(0),trp:new Decimal(0),bp:new Decimal(0),prog:0,cur:1,b_mul:new Decimal(1)};
-    if(!player.explore.cur) player.explore = {wh:new Decimal(0),trt:new Decimal(0),trp:new Decimal(0),bp:new Decimal(0),prog:0,cur:1,b_mul:new Decimal(1)};
-    if(!player.display.explore) player.display.explore = {trt:"0d",trp:"0.0%",bb:"0ψ",pr:"0.0%",};
     //0.08↓
     if(!player.resources) player.resources = {ore:new Decimal(0),herb:new Decimal(0),}
     //0.09↓
@@ -138,6 +140,11 @@ function complete_data(){
     if(!player.build.level) player.build.level = {tda :player.build.tda.level,btf :new Decimal(0)};
     //0.17↓
     if(!player.display.blocktoast) player.display.blocktoast = {"battle-toast-win":0,"battle-toast-lose":0,"influ-toast":0,"build-toast":0,"achi-toast":0,}
+    //0.18↓
+    if(!player.explore.prate) player.explore.prate = 101;
+    if(!player.resources.pellet) player.resources.pellet = new Decimal(0);
+    if(!player.build.level.alc) player.build.level.alc = new Decimal(0);
+    if(!player.family.stats.cnt_r?.basic) player.family.stats.cnt_r = {basic:new Decimal(1e16),terra:new Decimal(1e16)};
 }//最多同时兼容10个版本
 function complete_achievements(){
     //0.11↓
@@ -246,7 +253,7 @@ const REALM_DATA = [
 function update_game_spd(){
     player.time.spd = (new Decimal(300)).mul(get_tda_effect());
     if(player.influ.upgs[1]) player.time.spd=player.time.spd.mul(2);//IU1 时速加成
-    let devspeed = new Decimal(1);
+    let devspeed = new Decimal(10);
     player.time.spd = player.time.spd.mul(devspeed);
     //player.time.spd = player.time.spd.mul(1.03);
 }
@@ -272,6 +279,7 @@ function update_family(dt){
 function update_family_rdata(){
     let wh_n = new Decimal(0),cnt_n = new Decimal(0);//计数
     let wh_bonus = (new Decimal(1.01)).pow(player.achievement.total);//成就加成
+    let cnt_1 = new Decimal(0),cnt_2 = new Decimal(0);
     if(player.influ.upgs[1]) wh_bonus=wh_bonus.mul(2);//IU1 工时加成
     for(let i=0;i<=player.family.realmcap;i+=1){
         player.family.rdata[i] ||= {};
@@ -281,7 +289,9 @@ function update_family_rdata(){
             ct:new Decimal(60),
         };
         player.family.rdata[i].br = new Decimal(REALM_DATA[i][2]).mul(player.family.rdata[i].timedtb.ct.div(60).pow(0.8)).mul(player.explore.b_mul);//修炼时间乘数 | 探索乘数
-        if(i<=8) player.family.rdata[i].br = player.family.rdata[i].br.mul(player.resources.herb.mul(1e4).div(player.family.stats.cnt.add(0.01)).add(1).ln().pow(0.8).mul(0.1).add(1));//灵药乘数-basic
+        if(i<=8) player.family.rdata[i].br = player.family.rdata[i].br.mul(player.resources.herb.mul(1e4).div(player.family.stats.cnt_r.basic.add(0.01)).add(1).ln().pow(0.8).mul(0.1).add(1));//灵药乘数-basic
+        else if(i<=17) player.family.rdata[i].br = player.family.rdata[i].br.mul(player.resources.pellet.mul(1e4).div(player.family.stats.cnt_r.terra.add(0.01)).add(1).ln().pow(0.8).mul(0.1).add(1));//厚土丹乘数-basic
+
         player.family.rdata[i].dd = new Decimal(REALM_DATA[i][3]).mul(player.family.rdata[i].timedtb.rt.add(2+(player.influ.upgs[4]?60:0)).div(62).pow(-0.8));//IU4(实际)
         player.family.rdata[i].wk = new Decimal(REALM_DATA[i][4]).mul(player.family.rdata[i].timedtb.wk).mul(wh_bonus);//默认60h工作/d
 
@@ -289,9 +299,13 @@ function update_family_rdata(){
         //player.family.rdata[i].wk = player.family.rdata[i].wk.div(player.family.rdata[i].dd.mul(player.time.spd).add(1));
         wh_n = wh_n.add(player.family.rdata[i].wk.mul(player.family.cats[i]));
         cnt_n = cnt_n.add(player.family.cats[i])
+        if(i<=8) cnt_1 = cnt_1.add(player.family.cats[i]);
+        else cnt_2 = cnt_2.add(player.family.cats[i]);
     }
     player.family.stats.wh = wh_n;
     player.family.stats.cnt = cnt_n;
+    player.family.stats.cnt_r = {basic:cnt_1,terra:cnt_2};
+
 
 }
 let p_cats = [];
@@ -360,6 +374,7 @@ function get_birt_sc1(){
 }
 function get_birt_sc2(){
     let ans = new Decimal(10000);
+    if(player.explore.prog>=24 && player.influ.upgs[9]) ans=ans.mul((new Decimal(1.8)).pow(player.explore.prog-23));
     return ans;
 }
 function update_work(){

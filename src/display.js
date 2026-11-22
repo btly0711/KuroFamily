@@ -1,7 +1,7 @@
 "use strict";
 
 import { player , REALM_DATA ,get_birt_sc1 , get_birt_sc2} from "./main.js";
-import { renderBuilding } from "./building.js";
+import { get_pellet_rtspeed, renderBuilding } from "./building.js";
 import { renderAchievement ,getAchievement} from "./achievement.js";
 import { EXP_LOCATIONS , get_battle_passrate , renderExplore} from "./explore.js";
 import { get_pending_influ , renderInfluMiles , renderInfluUpg} from "./influence.js";
@@ -93,6 +93,10 @@ function renderMain(adt){
         document.getElementById("total_influ").innerText = format_number(player.influ.points); 
         document.getElementById("pending_influ").innerText = format_number(get_pending_influ());
         document.getElementById("reset_times").innerText = `第${format_number(player.influ.times.add(1))}轮回·`;
+    }
+    if(player.influ.upgs[8]){
+        document.getElementById("total_pellet").innerText = format_number(player.resources.pellet);
+        document.getElementById("pellet_speed").innerText = format_number(get_pellet_rtspeed());
     }
     
 

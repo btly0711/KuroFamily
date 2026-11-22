@@ -94,10 +94,7 @@ function renderAchievement(){
     document.getElementById("achi_bonus").innerText=format_number((new Decimal(1.01)).pow(player.achievement.total));
 
 }
-
-
-
-function RefreshLockedContent(){
+function RefreshAchiRelated(){
     if(!player.achievement.list[6]){
         document.getElementById("explore_button").style.display="none";
         document.getElementById("explore_wh_span").style.display="none";
@@ -135,6 +132,28 @@ function RefreshLockedContent(){
         document.getElementById("influ_display_span").style.display="block";
         document.getElementById("influ_button").style.display="block";
     }
+}
+function RefreshUpgRelated(){
+    if(player.influ.upgs[5]) document.getElementById("btf_div").style.display = 'block';
+    else document.getElementById("btf_div").style.display = 'none';
+    if(player.influ.upgs[6]) document.getElementById("IU6_qol").style.display = 'block';
+    else document.getElementById("IU6_qol").style.display = 'none';
+    if(player.influ.upgs[8]){
+        document.getElementById("pellet_related").style.display = 'block';
+        document.getElementById("pellet_display_span").style.display = 'block';
+        document.getElementById("alc_div").style.display = 'block';
+    }
+    else{
+        document.getElementById("pellet_related").style.display = 'none';
+        document.getElementById("pellet_display_span").style.display = 'none';
+        document.getElementById("alc_div").style.display = 'none';
+    }
+}
+
+
+function RefreshLockedContent(){
+    RefreshAchiRelated();
+    RefreshUpgRelated();
 }
 function change_toastblock(t_cl){
     if(player.display.blocktoast[t_cl]==1) player.display.blocktoast[t_cl]=0;

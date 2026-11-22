@@ -3,7 +3,7 @@
 import { player ,REALM_DATA} from "./main.js";
 
 import { updateRealmcap} from "./explore.js";
-import {getAchievement, showAchievementToast} from "./achievement.js";
+import {getAchievement, showAchievementToast,RefreshLockedContent} from "./achievement.js";
 import {format_number,renderFamilyMembers , renderExploreLocation , change_timedtb} from "./display.js";
 import Decimal from "./break_eternity.js";
 function get_pending_influ(){
@@ -80,7 +80,7 @@ function influ_reset(){
 function reset_cats(){
     player.family.maxrealm = 0;
     player.family.cats = [new Decimal(0)];
-    player.family.stats = {wh:new Decimal(0),cnt:new Decimal(0)};
+    player.family.stats = {wh:new Decimal(0),cnt:new Decimal(0),cnt_r:{basic:new Decimal(0),terra:new Decimal(0)}};
     renderFamilyMembers();
     player.family.birt = new Decimal(0);
 }
@@ -139,11 +139,24 @@ document.addEventListener('mouseover', (e) => {
 const INFLU_UPG = [
     [0,new Decimal(0),"= 影响力升级 =","将鼠标放置到升级上查看相关信息!"],
     [1,new Decimal(1),"[IU1]新手大礼包","时间流速*2,每猫工时*2"],
-    [2,new Decimal(5),"[IU2]影响->生育","一重生育软上限延后3cbrt(影响力+1)倍,上限600倍."],
+    [2,new Decimal(5),"[IU2]影响->生育","一重生育软上限根据影响力延后"],
     [3,new Decimal(20),"[IU3]扩大影响","大地级初等|高等|巅峰小猫在影响力获取计算中记作10|40|200个潮汐级巅峰"],
     [4,new Decimal(80),"[IU4]冥想法","所有小猫的休息时间>死亡率公式中有效休息时间+60h'"],
     [5,new Decimal(233),"[IU5]加强训练","解锁训练场"],
+    [6,new Decimal(521),"[IU6]督战队","解锁当胜率达到设定值时自动战斗的qol"],
+    [7,new Decimal(750),"[IU7]土木协同","建设工时以递减速度提升自己"],
+    [8,new Decimal(2025),"[IU8]厚土之下","解锁家族炼丹房，可以产出厚土丹提升2境突破率"],
+    [9,new Decimal(4096),"[IU9]族域扩张","超过[荒兽森林-4]的探索进度延后生育二重软上限"],
+    [10,new Decimal(76767),"[IU10]挑战时刻[WIP/0.19前无效]","解锁影响力挑战"],
 ];
+function custom_influ_upg_effect(IU_pos){
+    if(IU_pos==2) return `当前效果: ${format_number(player.influ.points.add(1).pow(1/3).mul(3).min(600))}倍 ${player.influ.points.add(1).pow(1/3).mul(3).gte(600)?"[已达硬上限]":""}`;
+
+    if(IU_pos==7) return`当前效果: ${format_number(player.family.stats.wh.mul(player.work.build).add(1).ln().pow(2).div(10).add(1))}x`;
+
+    if(IU_pos==9) return `当前效果:${format_number(new Decimal(1.8)).pow(player.explore.prog-23)}x`
+    return `[已解锁]`;
+}
 function renderInfluUpg(){
     for(let iu=1;iu<INFLU_UPG.length;iu+=1){
         if(player.influ.upgs[iu]) document.getElementById(`influ_upg_${iu}`).className = `influ_upg_bought`;
@@ -154,7 +167,7 @@ function renderInfluUpg(){
     document.getElementById("influ_upg_detail").innerText = INFLU_UPG[player.influ.checking_upg][3];
     if(player.influ.checking_upg == 0) document.getElementById("influ_upg_price").innerText = "";
     else if(player.influ.upgs[player.influ.checking_upg]){
-        document.getElementById("influ_upg_price").innerText = "[已购买]";
+        document.getElementById("influ_upg_price").innerText = custom_influ_upg_effect(player.influ.checking_upg);
         document.getElementById("influ_upg_price").style.color='lime';
     }
     else{
@@ -182,6 +195,7 @@ function BuyInfluUpg(iu){
     if(iu==3) getAchievement(28);
 
     showAchievementToast([`购买了新的影响力升级！`,`[ ${INFLU_UPG[iu][2]} ]`],"influ-toast");
+    RefreshLockedContent();
 }
 window.BuyInfluUpg = BuyInfluUpg;
 export {influ_reset, get_pending_influ , renderInfluMiles , renderInfluUpg , ReloadInfluMilestones};

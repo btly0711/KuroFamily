@@ -110,9 +110,12 @@
                     探索工时 : <span id="explore_workhour" style="color:lightgoldenrodyellow"></span><br>
                     训练时间 : <span id="training_time"></span> <span id="btf_speed" style="color:#02fdea"></span>(战力↑ 训练需求↑)<br>
                     训练效果 : <b><span id="training_power"></span></b></span><br>
-                    探索小队战力 : <b><span id="explore_battle_power" style="color:gold"></span></b> <span id="btf_power" style="color:#02fdea"></span><br><br>
+                    探索小队战力 : <b><span id="explore_battle_power" style="color:gold"></span></b> <span id="btf_power" style="color:#02fdea"></span>
+                    <span id="IU6_qol" style="color:#02FDEA">自动战斗阈值 : <span id="bprate_crit">101%</span> <span class="simple_button" onclick="bprate_change(-2)"> - </span> <span class="simple_button" onclick="bprate_change(2)"> + </span></span><br><br>
 
-                    目前 <span id="explore_class">探索</span> 地点 : <b><span class="simple_button" onclick="location_change(-1)"> - </span> / <span class="simple_button" onclick="location_fight()" style="background-color:crimson">战斗</span> / <span class="simple_button" onclick="location_change(1)">+</span></b><br><br>
+                    目前 <span id="explore_class">探索</span> 地点 : <b><span class="simple_button" onclick="location_change(-1)"> - </span> / <span class="simple_button" onclick="location_fight()" style="background-color:crimson">战斗</span> / <span class="simple_button" onclick="location_change(1)">+</span>
+                    </b>
+                    <br><br>
                     <div id="explore_location_div">
                         <b><span id="explore_location">练兵场 - 1</span></b><br><br>
                         此处敌人战力 : <b><span id="explore_enemy_power"  style="color:gold">10000ψ</span></b><br>
@@ -121,24 +124,33 @@
                     </div><br>
                         
                     <span style="color:lime">探索进度 : <span id="explore_max_location"> / </span> -> 环境突破加成 : <span id="explore_break_mul">1.00x</span></span><br><br>
+
                     <span id="herb_related">
-                    灵药 : <span id="explore_herb" style="color:limegreen">0</span><br>
+                    灵药  <span id="explore_herb" style="color:limegreen">0</span> &nbsp; : 加强<span class="realm_basic">微尘级</span>|<span class="realm_basic2">万物级</span>|<span class="realm_basic3">潮汐级</span>突破率<br>
                     药猫比 : <span id="herb_per_catpital" style="color:limegreen">0/10000c</span> -> 灵药突破加成 : <span id="herb_bonus" style="color:limegreen">0.00%</span><br></span>
+
+                    <span id="pellet_related"><br>
+                        厚土丹  <span id="explore_pellet" style="color:#c8ffdf"">0</span> &nbsp; : 加强<span class="realm_terra">大地级</span>|<span class="realm_terra2">踏浪级</span>|<span class="realm_terra3">搬山级</span>突破率<br>
+                        丹猫比 : <span id="pellet_per_catpital" style="color:#c8ffdf">0/10000c</span> -> 丹药突破加成 : <span id="pellet_bonus" style="color:#c8ffdf">0.00%</span><br>
+                    </span>
                 </div>
                 <div id="building_content" style="display:none">
                     建设工时 : <span id="building_workhour" style="color:lightsalmon">0wh/w'</span> -> 建设速度 : <span id="building_workhour_rt" style="color:lightsalmon">0wh/s</span>
                     <br><br>
-                    当前建设项目 : <span id="build_project" style="color:lightsalmon">[无]</span><br>
+                    当前建设项目 : <span id="build_project" style="color:lightsalmon">[无]&nbsp;</span><span class="longer_button" onclick="cancel_build()" style="background-color:crimson;left:30px;position:relative;">取消建设(不退款)</span><br>
                     <div id="build_prog_div"> 
                         <span id="build_progress">当前不在建设中</span>
                         <span id="build_prog_bar"></span>
                     </div>
                     <br><br>
                     <div id="tda_div">
-                    <img src="image/build_tda.png"><span style="color:rgb(203, 163, 255)"> <span id="tda_scale"></span>乱时法阵 Lv.<span id="tda_level">0</span></span>  :  <span style="color:rgb(203, 163, 255)" id="tda_effect">时间流速 x1.00</span> . <span class="longer_button" onclick="build_tda()">升级 : <span id="tda_upgrade_ore" style="color:gray">1 灵矿</span>  ; <span id="tda_upgrade_wh" style="color:lightsalmon">10,000 wh</span> </span> </div>
-                    <br>
+                    <img src="image/build_tda.png"><span style="color:rgb(203, 163, 255)"> <span id="tda_scale"></span>乱时法阵 Lv.<span id="tda_level">0</span></span>  :  <span style="color:rgb(203, 163, 255)" id="tda_effect">时间流速 x1.00</span> . <span class="longer_button" onclick="build_tda()">升级 : <span id="tda_upgrade_ore" style="color:gray">1 灵矿</span>  ; <span id="tda_upgrade_wh" style="color:lightsalmon">10,000 wh</span> </span> </div><br>
+
                     <div id="btf_div">
-                    <img src="image/build_btf.png"><span style="color:rgb(255, 240, 158)"> 训练场 Lv.<span id="btf_level">0</span></span>  :  <span style="color:rgb(255, 240, 158)" id="btf_effect">训练速度 1x, 战力上限 1x</span> . <span class="longer_button" onclick="build_btf()">升级 : <span id="btf_upgrade_ore" style="color:gray">100亿 灵矿</span>  ; <span id="btf_upgrade_herb" style="color:limegreen">10亿 灵药</span>; <span id="btf_upgrade_wh" style="color:lightsalmon">1京 wh</span> </span> </div>
+                    <img src="image/build_btf.png"><span style="color:rgb(255, 240, 158)"> 训练场 Lv.<span id="btf_level">0</span></span>  :  <span style="color:rgb(255, 240, 158)" id="btf_effect">训练速度 1x, 战力上限 1x</span> . <span class="longer_button" onclick="build_btf()">升级 : <span id="btf_upgrade_ore" style="color:gray">100亿 灵矿</span>  ; <span id="btf_upgrade_herb" style="color:limegreen">10亿 灵药</span>; <span id="btf_upgrade_wh" style="color:lightsalmon">1京 wh</span> </span> </div><br>
+
+                    <div id="alc_div">
+                    <img src="image/build_alc.png"><span style="color:rgb(216,255,223)"> 炼丹房 Lv.<span id="alc_level">0</span></span>  :  <span style="color:rgb(216,255,223)">每周ln(灵药) -> 厚土丹指数: <span id="alc_effect">2.00</span></span> . <span class="longer_button" onclick="build_alc()">升级 : <span id="alc_upgrade_herb" style="color:limegreen">100兆 灵药</span>  ; <span id="alc_upgrade_influ" style="color:#02fdea">500 影响力</span>; <span id="alc_upgrade_wh" style="color:lightsalmon">10垓 wh</span> </span> </div>
                     
                 </div>
                 <div id="influ_content" style="display:none">
@@ -167,6 +179,11 @@
                         <div id="influ_upg_3" class="influ_upg_chosen" onclick="BuyInfluUpg(3)"> <img src="image/upg/IU3.png"></div>
                         <div id="influ_upg_4" class="influ_upg_unbought" onclick="BuyInfluUpg(4)"> <img src="image/upg/IU4.png"></div>
                         <div id="influ_upg_5" class="influ_upg_unbought" onclick="BuyInfluUpg(5)"> <img src="image/upg/IU5.png"></div><br>
+                        <div id="influ_upg_6" class="influ_upg_unbought" onclick="BuyInfluUpg(6)"> <img src="image/upg/IU6.png"></div>
+                        <div id="influ_upg_7" class="influ_upg_unbought" onclick="BuyInfluUpg(7)"> <img src="image/upg/IU7.png"></div>
+                        <div id="influ_upg_8" class="influ_upg_unbought" onclick="BuyInfluUpg(8)"> <img src="image/upg/IU8.png"></div>
+                        <div id="influ_upg_9" class="influ_upg_unbought" onclick="BuyInfluUpg(9)"> <img src="image/upg/IU9.png"></div>
+                        <div id="influ_upg_10" class="influ_upg_unbought" onclick="BuyInfluUpg(10)"> <img src="image/upg/IU10.png"></div><br>
                         <span id="influ_upg_name">= 影响力升级 =</span><br>
                         <span id="influ_upg_detail" style="color:gold">将鼠标放置到升级上查看相关信息!</span><br>
                         <span id="influ_upg_price"></span><br>
@@ -229,6 +246,7 @@
                     <span id="ore_display_span"> &nbsp; <img src="image/res/res_ore.png"> 灵矿 : <span id="total_ore" style="color:gray">0</span><br></span>
                     <span id="herb_display_span"> &nbsp; <img src="image/res/res_herb.png"> 灵药 : <span id="total_herb" style="color:limegreen">0</span><br></span>
                     <span id="influ_display_span" style="color:#02fdea" onclick="try_influ_reset()"> &nbsp; <img src="image/res/res_influ.png"> 影响力 : <span id="total_influ" >0</span>(+<span id="pending_influ">0</span>)<br>
+                    <span id="pellet_display_span" style="color:#c8ffdf"> &nbsp; <img src="image/res/res_pellet.png"> 厚土丹 : <span id="total_pellet" >0</span>(+<span id="pellet_speed">0</span>/s)<br>
             </div>
         </div>
     </body>

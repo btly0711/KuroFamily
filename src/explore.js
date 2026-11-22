@@ -35,7 +35,10 @@ const EXP_LOCATIONS = [
 ['清野江畔 - 2',new Decimal(72e16),new Decimal(6.65),10,"river_location",new Decimal(1750e12),new Decimal(169.3e12)],
 ['清野江畔 - 3',new Decimal(432e16),new Decimal(7.15),10,"river_location",new Decimal(12560e12),new Decimal(1454e12)],
 ['清野江畔 - 4',new Decimal(2592e16),new Decimal(7.80),11,"river_location",new Decimal(9.01e16),new Decimal(12484e12)],
-['纳家秘境 - 1',new Decimal(3.402823669e38),new Decimal(6.25),10,"secret_location",new Decimal(114514),new Decimal(114514)],
+['纳家秘境 - 1',new Decimal(1.5e20),new Decimal(8.50),11,"secret_location",new Decimal(62.18e16),new Decimal(10.264e16)],
+['纳家秘境 - 2',new Decimal(9e20),new Decimal(9.25),11,"secret_location",new Decimal(446.34e16),new Decimal(88.123e16)],
+['纳家秘境 - 3',new Decimal(54e20),new Decimal(10),11,"secret_location",new Decimal(3203.5e16),new Decimal(756.61e16)],
+['纳家秘境 - 4',new Decimal(3.402823669e38),new Decimal(11),12,"secret_location",new Decimal(114514),new Decimal(114514)],
 ]
 //地点名,需求战力,环境乘数,解锁新境界,背景名,灵矿,灵药
 /*
@@ -72,6 +75,9 @@ function update_explore(dt){
     player.display.explore.bb = format_number(player.explore.bb) + 'ψ';
 
     player.display.explore.pr = format_number(get_battle_passrate().mul(100)) + '%';
+
+    
+    if(get_battle_passrate().gte(player.explore.prate/100)) location_fight();
 }
 function location_change(op){
     //console.log(player.explore);
@@ -155,12 +161,27 @@ function renderExplore(){
     
 
     document.getElementById("explore_herb").innerText = format_number(player.resources.herb);
-
-    let hpc = player.resources.herb.mul(1e4).div(player.family.stats.cnt.add(0.01));
-    //console.log(hpc);
-    //console.log(hpc.add(1).ln().pow(0.8).mul(10));
+    let hpc = player.resources.herb.mul(1e4).div(player.family.stats.cnt_r.basic.add(0.01));
     document.getElementById("herb_per_catpital").innerText = format_number(hpc) + ' / 10,000c';
     document.getElementById("herb_bonus").innerText = format_number(hpc.add(1).ln().pow(0.8).mul(10)) + '%';
+
+    if(player.influ.upgs[8]){
+        document.getElementById("explore_pellet").innerText = format_number(player.resources.pellet);
+        let hpc = player.resources.pellet.mul(1e4).div(player.family.stats.cnt_r.terra.add(0.01));
+        document.getElementById("pellet_per_catpital").innerText = format_number(hpc) + ' / 10,000c';
+        document.getElementById("pellet_bonus").innerText = format_number(hpc.add(1).ln().pow(0.8).mul(10)) + '%';
+    }
+
+
+
+    if(player.influ.upgs[6]) document.getElementById("bprate_crit").innerText = Math.round(player.explore.prate) + (player.explore.prate==101?".0000":"") + '%';
+
 }
+
+function bprate_change(d_bp){
+    if(d_bp > 0 && player.explore.prate<100) player.explore.prate += d_bp;
+    if(d_bp < 0 && player.explore.prate>2) player.explore.prate += d_bp;
+}
+window.bprate_change = bprate_change;
 
 export { update_explore ,EXP_LOCATIONS, updateRealmcap , get_battle_passrate , renderExplore};
