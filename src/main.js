@@ -1,12 +1,12 @@
 "use strict";
 
 import {renderGame, renderFamilyMembers,renderExploreLocation,format_number,format_chance_time} from "./display.js";
-import {update_explore, updateRealmcap} from "./explore.js";
+import {update_explore, updateRealmcap , getPelletBonus} from "./explore.js";
 import {update_building , get_tda_effect} from "./building.js";
 import {LoadAchievement,getAchievement , RefreshLockedContent} from "./achievement.js";
 import {ReloadInfluMilestones} from "./influence.js";
 import Decimal from "./break_eternity.js";
-const GAME_VERSION = 'V0.18';
+const GAME_VERSION = 'V0.19';
 let player ={
     time:{
         cur:new Decimal(0),//存储单位:分钟
@@ -65,6 +65,7 @@ let player ={
             }
         },//统计数据
         birt:new Decimal(0),//小猫生育率(c/m)
+        unstable:0,//不稳定小猫境界数
     },
     work:{
         workless:new Decimal(1),//无业
@@ -117,7 +118,6 @@ let player ={
     },
 }
 function complete_data(){
-    //0.08↓
     if(!player.resources) player.resources = {ore:new Decimal(0),herb:new Decimal(0),}
     //0.09↓
     if(!player.work.build) player.work.build = new Decimal(0);
@@ -145,6 +145,8 @@ function complete_data(){
     if(!player.resources.pellet) player.resources.pellet = new Decimal(0);
     if(!player.build.level.alc) player.build.level.alc = new Decimal(0);
     if(!player.family.stats.cnt_r?.basic) player.family.stats.cnt_r = {basic:new Decimal(1e16),terra:new Decimal(1e16)};
+    //0.19↓
+    if(!player.family.unstable) player.family.unstable = 0;
 }//最多同时兼容10个版本
 function complete_achievements(){
     //0.11↓
@@ -243,8 +245,9 @@ const REALM_DATA = [
     ["潮汐级高等",'basic3',1e-8,1e-7,20,7],
     ["潮汐级巅峰",'basic3',1e-10,1e-7,40,8],
     ["大地级初等",'terra',6e-11,2e-9,1000,9],
-    ["大地级高等",'terra',1e-11,2e-9,4000,10],// x4.
-    ["大地级巅峰",'terra',1e-12,2e-9,20000,11],// x16.
+    ["大地级高等",'terra',1e-11,2e-9,4000,10],
+    ["大地级巅峰",'terra',1e-12,2e-9,20000,11],
+    ["踏浪级初等",'terra2',1e-12,1e-10,10e4,12],
 
 ]//等级名，颜色，突破率，死亡率，工时，境界编号
 //基础：1 2 4 10
@@ -253,7 +256,7 @@ const REALM_DATA = [
 function update_game_spd(){
     player.time.spd = (new Decimal(300)).mul(get_tda_effect());
     if(player.influ.upgs[1]) player.time.spd=player.time.spd.mul(2);//IU1 时速加成
-    let devspeed = new Decimal(10);
+    let devspeed = new Decimal(1);
     player.time.spd = player.time.spd.mul(devspeed);
     //player.time.spd = player.time.spd.mul(1.03);
 }
@@ -290,7 +293,7 @@ function update_family_rdata(){
         };
         player.family.rdata[i].br = new Decimal(REALM_DATA[i][2]).mul(player.family.rdata[i].timedtb.ct.div(60).pow(0.8)).mul(player.explore.b_mul);//修炼时间乘数 | 探索乘数
         if(i<=8) player.family.rdata[i].br = player.family.rdata[i].br.mul(player.resources.herb.mul(1e4).div(player.family.stats.cnt_r.basic.add(0.01)).add(1).ln().pow(0.8).mul(0.1).add(1));//灵药乘数-basic
-        else if(i<=17) player.family.rdata[i].br = player.family.rdata[i].br.mul(player.resources.pellet.mul(1e4).div(player.family.stats.cnt_r.terra.add(0.01)).add(1).ln().pow(0.8).mul(0.1).add(1));//厚土丹乘数-basic
+        else if(i<=17) player.family.rdata[i].br = player.family.rdata[i].br.mul(getPelletBonus().add(1));//厚土丹乘数-basic
 
         player.family.rdata[i].dd = new Decimal(REALM_DATA[i][3]).mul(player.family.rdata[i].timedtb.rt.add(2+(player.influ.upgs[4]?60:0)).div(62).pow(-0.8));//IU4(实际)
         player.family.rdata[i].wk = new Decimal(REALM_DATA[i][4]).mul(player.family.rdata[i].timedtb.wk).mul(wh_bonus);//默认60h工作/d
@@ -342,6 +345,8 @@ function calculate_family_bd(gt){//gametime passed
             }
             else player.family.cats[i+1] = player.family.cats[i+1].add(brate);
             player.family.cats[i] = player.family.cats[i].sub(brate);
+            player.family.cats[i] = player.family.cats[i].max(0);//防止溢出
+            player.family.cats[i] = player.family.cats[i].round();//防止神秘2.5条猫
         }
     }//突破计算
     for(let i=player.family.maxrealm;i>=0;i-=1){
@@ -356,6 +361,8 @@ function calculate_family_bd(gt){//gametime passed
         //死亡
         if(drate.gt(0)){
             player.family.cats[i] = player.family.cats[i].sub(drate);
+            player.family.cats[i] = player.family.cats[i].max(0);//防止溢出
+            player.family.cats[i] = player.family.cats[i].round();//防止神秘2.5条猫
         }
     }//死亡计算
 

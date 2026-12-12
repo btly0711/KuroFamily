@@ -87,8 +87,8 @@ function renderMain(adt){
     document.getElementById("total_cat").innerText = format_number(player.family.stats.cnt)+ 'c';
     document.getElementById("total_workhour").innerText = format_number(player.family.stats.wh)+ 'wh/w\'';
     if(player.achievement.list[6])document.getElementById("total_bp").innerText = player.display.explore.bb;
-    if(player.achievement.list[9])document.getElementById("total_ore").innerText = format_number(player.resources.ore);
-    if(player.achievement.list[15])document.getElementById("total_herb").innerText = format_number(player.resources.herb);
+    if(player.achievement.list[9])document.getElementById("total_ore").innerText = format_number(player.resources.ore) + (player.influ.upgs[12]?`(+${format_number(EXP_LOCATIONS[player.explore.prog][5].div(540000).div(100).mul(player.time.spd))}/s)`:"");
+    if(player.achievement.list[15])document.getElementById("total_herb").innerText = format_number(player.resources.herb) + (player.influ.upgs[12]?`(+${format_number(EXP_LOCATIONS[player.explore.prog][6].div(540000).div(100).mul(player.time.spd))}/s)`:"");
     if(player.achievement.list[19]){
         document.getElementById("total_influ").innerText = format_number(player.influ.points); 
         document.getElementById("pending_influ").innerText = format_number(get_pending_influ());
@@ -104,11 +104,14 @@ function renderMain(adt){
 function renderFamily(gt){
     let members = '';
     document.getElementById("get_member_num").innerText = format_number(player.family.stats.wh.div(10).add(3).log10().mul(2).mul(player.influ.times.add(1).min(10)).round())
-    
+    let raw_uns = 0;
     
     for(let i=0;i<=player.family.maxrealm;i+=1){
         let bdrate = player.family.rdata[i].br.mul(gt).add(player.family.rdata[i].dd.mul(gt));
-        if(bdrate.gte(1)) document.getElementById(`member_list_count_${i}`).innerText =  '※' + format_number(player.family.cats[i].div(bdrate).round());
+        if(bdrate.gte(1)){
+            document.getElementById(`member_list_count_${i}`).innerText =  '※' + format_number(player.family.cats[i].div(bdrate).round());
+            raw_uns += 1;
+        }
         else document.getElementById(`member_list_count_${i}`).innerText = format_number(player.family.cats[i]);
 
         //document.getElementById(`member_list_break_${i}`).innerText = '('+format_timedur(player.family.rdata[i].br.pow(-1)) + ')⁻¹';
@@ -125,6 +128,7 @@ function renderFamily(gt){
         document.getElementById(`member_list_time_drate_${i}`).innerText = '死亡:x' + format_number(player.family.rdata[i].timedtb.rt.add((player.influ.upgs[4])?62:2).div(62).pow(-0.8));
 
     }
+    player.family.unstable = raw_uns;
     //console.log('family rended');
 
     

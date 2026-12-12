@@ -13,7 +13,13 @@ function get_pending_influ(){
         if(player.family.cats[10]) eff_cats =  eff_cats.add(player.family.cats[10].mul(40));
         if(player.family.cats[11]) eff_cats =  eff_cats.add(player.family.cats[11].mul(200));
     }//IU3
-    return eff_cats.div(4e7).pow(0.5).floor();
+    let raw_influ = eff_cats.div(4e7).pow(0.5);
+    if(player.influ.upgs[14]){
+        if(player.family.cats[12]) raw_influ = raw_influ.mul(player.family.cats[12].div(1e12).add(1).pow(0.5));
+        if(player.family.cats[13]) raw_influ = raw_influ.mul(player.family.cats[13].div(1e12).add(1).pow(0.75));
+        if(player.family.cats[14]) raw_influ = raw_influ.mul(player.family.cats[14].div(1e12).add(1).pow(1.0));
+    }//IU14[WIP:踏浪高等 巅峰等待平衡]
+    return raw_influ.floor();
 }
 function try_influ_reset(){
     if(player.influ.miles[3]){
@@ -76,6 +82,7 @@ function influ_reset(){
     if(player.influ.times.gte(10)) getAchievement(29);
     if(player.influ.points.gte(100)) getAchievement(31);
 
+    if(player.influ.upgs[10]) player.family.cats[0]=new Decimal(100);
 }
 function reset_cats(){
     player.family.maxrealm = 0;
@@ -147,14 +154,26 @@ const INFLU_UPG = [
     [7,new Decimal(750),"[IU7]土木协同","建设工时以递减速度提升自己"],
     [8,new Decimal(2025),"[IU8]厚土之下","解锁家族炼丹房，可以产出厚土丹提升2境突破率"],
     [9,new Decimal(4096),"[IU9]族域扩张","超过[荒兽森林-4]的探索进度延后生育二重软上限"],
-    [10,new Decimal(76767),"[IU10]挑战时刻[WIP/0.19前无效]","解锁影响力挑战"],
+    [10,new Decimal(32767),"[IU10]不灭真猫","影响力重置后保留100名微尘级初级小猫"],
+    [11,new Decimal(72000),"[IU11]巅峰法环","超过1兆的大地级巅峰小猫加强厚土丹效果"],
+    [12,new Decimal(96000),"[IU12]灵田与矿洞","每游戏年自动获取通过的最高区域1%灵矿|灵药"],
+    [13,new Decimal(12e4),"[IU13]量子波动猫","出现※标识，进入不稳定状态的小猫境界数提升战力"],
+    [14,new Decimal(24e4),"[IU14]“乘”风踏浪","踏浪级小猫每境界都提供一个影响力独立乘区"],
+    [15,new Decimal(23333333),"[IU15]建筑专武","解锁家族炼器室[WIP/V0.20]"],
 ];
 function custom_influ_upg_effect(IU_pos){
-    if(IU_pos==2) return `当前效果: ${format_number(player.influ.points.add(1).pow(1/3).mul(3).min(600))}倍 ${player.influ.points.add(1).pow(1/3).mul(3).gte(600)?"[已达硬上限]":""}`;
+    if(IU_pos==2) return `当前效果:${format_number(player.influ.points)} 影响力 ->  ${format_number(player.influ.points.add(1).pow(1/3).mul(3).min(600))}x ${player.influ.points.add(1).pow(1/3).mul(3).gte(600)?"[已达硬上限]":""}`;
 
-    if(IU_pos==7) return`当前效果: ${format_number(player.family.stats.wh.mul(player.work.build).add(1).ln().pow(2).div(10).add(1))}x`;
+    if(IU_pos==7) return`当前效果: ${format_number(player.family.stats.wh.mul(player.work.build))} 建筑工时 ->  ${format_number(player.family.stats.wh.mul(player.work.build).add(1).ln().pow(2).div(10).add(1))}x`;
 
-    if(IU_pos==9) return `当前效果:${format_number(new Decimal(1.8)).pow(player.explore.prog-23)}x`
+    if(IU_pos==9) return `当前效果: ${player.explore.prog-23} 个额外区域 -> ${format_number(new Decimal(1.8).pow(player.explore.prog-23))}x`
+
+    if(IU_pos==11) return `当前效果: ${format_number(new Decimal(0).max(player.family.cats[11]))} 只大地级巅峰 -> ${format_number(new Decimal(0).max(player.family.cats[11]).div(1e12).max(1).ln().pow(0.8).div(3).add(1))}x`;
+
+    if(IU_pos==13) return `当前效果: ${player.family.unstable} 个不稳定境界 -> ${((player.family.unstable*0.3+1)*(player.family.unstable*0.3+1)).toFixed(2)}x战力倍数`;
+
+    if(IU_pos==14) return `踏浪级初等: ${format_number(new Decimal(0).max(player.family.cats[12]))} -> ${format_number(new Decimal(0).max(player.family.cats[12]).div(1e12).add(1).pow(0.5))}x`;//WIP:IU14 高等和巅峰等待平衡
+
     return `[已解锁]`;
 }
 function renderInfluUpg(){
