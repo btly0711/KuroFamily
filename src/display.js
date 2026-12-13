@@ -283,7 +283,7 @@ function switch_format(){
 window.switch_format = switch_format;
 
 function format_number(decimal){
-    let sig = decimal.sign==-1?'-':'';
+    if(decimal.sign==-1) return '-' + format_number(decimal.mul(-1));
     // if(decimal.layer >= 2 || (decimal.layer == 1 && decimal.mag >= 308.254)){
     //     return 'Infinity';//WIP:需要适配更大数字
     // }
@@ -295,7 +295,7 @@ function format_number(decimal){
             if(decimal.mag>10) return sig + decimal.mag.toFixed(2);
             return sig + decimal.mag.toFixed(3);
         }
-        return sig + (Math.round(decimal.mag)).toLocaleString('en-US');
+        return (Math.round(decimal.mag)).toLocaleString('en-US');
     }//不足1e6的数直接显示
 
     
@@ -318,7 +318,7 @@ function format_number(decimal){
         un = CN_units[tr%12];
         if(tr>=12) un+='极';
         if(tr>=24) un+='^'+Math.floor(tr/12);
-        return sig + ma + un;
+        return ma + un;
 
     }//中文计数法
     if(player.display.format==1){
@@ -334,12 +334,12 @@ function format_number(decimal){
             tr-=1;
             un = S1_units[tr%10]+S2_units[Math.floor(tr/10)];
         }
-        return sig + ma + un;
+        return ma + un;
 
     }//标准计数法
 
     //科学计数法
-    return sig + ma.toFixed(3) + 'e' + ex;
+    return ma.toFixed(3) + 'e' + ex;
 }
 
 function format_timedur(decimal){

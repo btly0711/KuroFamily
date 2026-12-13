@@ -6,7 +6,7 @@ import {update_building , get_tda_effect} from "./building.js";
 import {LoadAchievement,getAchievement , RefreshLockedContent} from "./achievement.js";
 import {ReloadInfluMilestones} from "./influence.js";
 import Decimal from "./break_eternity.js";
-const GAME_VERSION = 'V0.19';
+const GAME_VERSION = 'V0.19a';
 let player ={
     time:{
         cur:new Decimal(0),//存储单位:分钟
@@ -345,9 +345,9 @@ function calculate_family_bd(gt){//gametime passed
             }
             else player.family.cats[i+1] = player.family.cats[i+1].add(brate);
             player.family.cats[i] = player.family.cats[i].sub(brate);
-            player.family.cats[i] = player.family.cats[i].max(0);//防止溢出
-            player.family.cats[i] = player.family.cats[i].round();//防止神秘2.5条猫
         }
+        player.family.cats[i] = player.family.cats[i].max(0);//防止溢出
+        player.family.cats[i] = player.family.cats[i].round();//防止神秘2.5条猫
     }//突破计算
     for(let i=player.family.maxrealm;i>=0;i-=1){
         if(player.time.reseting) continue;//重置中
@@ -361,9 +361,9 @@ function calculate_family_bd(gt){//gametime passed
         //死亡
         if(drate.gt(0)){
             player.family.cats[i] = player.family.cats[i].sub(drate);
+        }
             player.family.cats[i] = player.family.cats[i].max(0);//防止溢出
             player.family.cats[i] = player.family.cats[i].round();//防止神秘2.5条猫
-        }
     }//死亡计算
 
     if(player.time.reseting) return;//重置中
@@ -372,6 +372,7 @@ function calculate_family_bd(gt){//gametime passed
     if(nrate.sub(nf).gt(Math.random())) nrate=nf.add(1);
     else nrate = nf;
     player.family.cats[0] = player.family.cats[0].add(nrate);
+    player.family.cats[0] = player.family.cats[0].max(0);//防止溢出
     //计算出生
 }
 function get_birt_sc1(){
