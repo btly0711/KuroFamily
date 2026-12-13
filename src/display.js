@@ -290,10 +290,10 @@ function format_number(decimal){
     if(decimal.layer==0 && decimal.mag<1e9)
     {
         if(decimal.mag<1e3){
-            if(decimal.sub(decimal.floor()).abs().lte(0.00005)) return sig + decimal.mag.toFixed(0);
-            if(decimal.mag>100) return sig + decimal.mag.toFixed(1);
-            if(decimal.mag>10) return sig + decimal.mag.toFixed(2);
-            return sig + decimal.mag.toFixed(3);
+            if(decimal.sub(decimal.floor()).abs().lte(0.00005)) return decimal.mag.toFixed(0);
+            if(decimal.mag>100) return decimal.mag.toFixed(1);
+            if(decimal.mag>10) return decimal.mag.toFixed(2);
+            return decimal.mag.toFixed(3);
         }
         return (Math.round(decimal.mag)).toLocaleString('en-US');
     }//不足1e6的数直接显示
