@@ -45,24 +45,17 @@ const ACHIEVEMENTS = [
     ["整戈待发","建造训练场"],
     ["系数提升","有小猫抵达大地级高等"],
     ["顺流而下","通过清野江畔 - 2"],//35
-];
-const ACHI_NUM = 35;
-/*
-[全新的开始]获得1影响力
-[轮回加速]购买第1影响力升级
-[成倍小猫]购买IU2
-[保留时速]影响力重置3次
-[第二大境]有小猫抵达大地级初等
-[大地级太OP了]抵达生育二重软上限
-[扬名一方]购买IU3
 
-[一探永探]影响力重置10次
-[真得限速了]超级折算|乱时法阵
-[盖亚合金]获取100影响力
-[这下真跑不过了]购买IU4
-[整戈待发]建造训练场
-[系数提升]有小猫抵达大地级高等
-[顺流而下]通过清野江畔 - 2
+    ["解放双手","解锁自动战斗"],
+    ["立方增幅","建造炼丹房"],
+    ["怎么不是自己造的","通过纳家秘境 - 1"],
+    ["影响力半自动","购买IU10","解锁后续影响力升级"],
+    ["升级无用它有用","购买IU12","成就增幅影响力获取"],
+    ["没听过的境界","有小猫抵达踏浪级初等"],
+    ["建筑噩梦的终结","建造炼器室"],//42
+];
+const ACHI_NUM = 42;
+/*
 
  */
 
@@ -132,6 +125,10 @@ function RefreshAchiRelated(){
         document.getElementById("influ_display_span").style.display="block";
         document.getElementById("influ_button").style.display="block";
     }
+    if(!player.achievement.list[39]) document.getElementById("influ_upg_group2").style.display="none";
+    else document.getElementById("influ_upg_group2").style.display="block";
+    if(!player.achievement.list[40]) document.getElementById("A40_eff").style.display="none";
+    else document.getElementById("A40_eff").style.display="inline";
 }
 function RefreshUpgRelated(){
     if(player.influ.upgs[5]) document.getElementById("btf_div").style.display = 'block';
@@ -147,6 +144,16 @@ function RefreshUpgRelated(){
         document.getElementById("pellet_related").style.display = 'none';
         document.getElementById("pellet_display_span").style.display = 'none';
         document.getElementById("alc_div").style.display = 'none';
+    }
+    if(player.influ.upgs[15]){
+        document.getElementById("tool_effect").style.display = 'inline';
+        document.getElementById("tool_display_span").style.display = 'block';
+        document.getElementById("fgr_div").style.display = 'block';
+    }
+    else{
+        document.getElementById("tool_effect").style.display = 'none';
+        document.getElementById("tool_display_span").style.display = 'none';
+        document.getElementById("fgr_div").style.display = 'none';
     }
 }
 

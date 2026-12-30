@@ -6,7 +6,7 @@ import {update_building , get_tda_effect} from "./building.js";
 import {LoadAchievement,getAchievement , RefreshLockedContent} from "./achievement.js";
 import {ReloadInfluMilestones} from "./influence.js";
 import Decimal from "./break_eternity.js";
-const GAME_VERSION = 'V0.19a';
+const GAME_VERSION = 'V0.20';
 let player ={
     time:{
         cur:new Decimal(0),//存储单位:分钟
@@ -96,6 +96,7 @@ let player ={
             tda:new Decimal(0),//time distort arrya
             btf:new Decimal(0),//battle training field
             alc:new Decimal(0),//alchemy
+            fgr:new Decimal(0),//forging room
         },
 //0待机1工作中//time distorting array@乱时法阵
     },
@@ -118,12 +119,6 @@ let player ={
     },
 }
 function complete_data(){
-    if(!player.resources) player.resources = {ore:new Decimal(0),herb:new Decimal(0),}
-    //0.09↓
-    if(!player.work.build) player.work.build = new Decimal(0);
-    if(!player.build) player.build = {wh:new Decimal(1),};
-    if(!player.build.wt) player.build.wt = {status:'none',progress:new Decimal(0),prog_max:new Decimal(1),};
-    if(!player.build.tda) player.build.tda = {level:new Decimal(0),price:new Decimal(1),effect:new Decimal(1)};
     //0.11↓
     if(!player.achievement) player.achievement = {total:0,list:{}};
     //0.13↓
@@ -147,6 +142,9 @@ function complete_data(){
     if(!player.family.stats.cnt_r?.basic) player.family.stats.cnt_r = {basic:new Decimal(1e16),terra:new Decimal(1e16)};
     //0.19↓
     if(!player.family.unstable) player.family.unstable = 0;
+    //0.20↓
+    if(!player.build.level.fgr) player.build.level.fgr = new Decimal(0);
+    if(!player.resources.tool) player.resources.tool = new Decimal(0);
 }//最多同时兼容10个版本
 function complete_achievements(){
     //0.11↓
@@ -159,11 +157,13 @@ function complete_achievements(){
     if(MR>=8) getAchievement(19);
     if(MR>=9) getAchievement(26);
     if(MR>=10) getAchievement(34);
+    if(MR>=12) getAchievement(41);
     let EP=player.explore.prog;
     if(EP>=1) getAchievement(9);
     if(EP>=4) getAchievement(10);
     if(EP>=12) getAchievement(17);
     if(EP>=26) getAchievement(35);
+    if(EP>=29) getAchievement(38);
 
 
     if(player.build.level.tda.gte(1)) getAchievement(14);
@@ -171,7 +171,8 @@ function complete_achievements(){
     if(player.build.level.tda.gte(20)) getAchievement(30);
 
     if(player.build.level.btf.gte(1)) getAchievement(33);
-
+    if(player.build.level.alc.gte(1)) getAchievement(37);
+    if(player.build.level.fgr.gte(1)) getAchievement(42);
 
     if(player.resources.herb.gt(0)) getAchievement(15);
 
@@ -179,6 +180,9 @@ function complete_achievements(){
     if(player.influ.upgs[1]) getAchievement(23);
     if(player.influ.upgs[2]) getAchievement(24);
     if(player.influ.upgs[3]) getAchievement(28);
+    if(player.influ.upgs[6]) getAchievement(36);
+    if(player.influ.upgs[10]) getAchievement(39);
+    if(player.influ.upgs[12]) getAchievement(40);
     if(player.explore.bb.gte(999999999999)) getAchievement(32);
 }
 const tickspeed = 50;
@@ -247,7 +251,8 @@ const REALM_DATA = [
     ["大地级初等",'terra',6e-11,2e-9,1000,9],
     ["大地级高等",'terra',1e-11,2e-9,4000,10],
     ["大地级巅峰",'terra',1e-12,2e-9,20000,11],
-    ["踏浪级初等",'terra2',1e-12,1e-10,10e4,12],
+    ["踏浪级初等",'terra2',1e-13,1e-10,10e4,12],
+    ["踏浪级高等",'terra2',1e-14,1e-10,40e4,13],
 
 ]//等级名，颜色，突破率，死亡率，工时，境界编号
 //基础：1 2 4 10
@@ -342,6 +347,7 @@ function calculate_family_bd(gt){//gametime passed
                 if(MR==8) getAchievement(19);
                 if(MR==9) getAchievement(26);
                 if(MR==10) getAchievement(34);
+                if(MR==12) getAchievement(41);
             }
             else player.family.cats[i+1] = player.family.cats[i+1].add(brate);
             player.family.cats[i] = player.family.cats[i].sub(brate);
@@ -377,7 +383,7 @@ function calculate_family_bd(gt){//gametime passed
 }
 function get_birt_sc1(){
     let ans = new Decimal(1/60);
-    if(player.influ.upgs[2]) ans = ans.mul(player.influ.points.add(1).pow(1/3).mul(3).min(600));//IU2
+    if(player.influ.upgs[2]) ans = ans.mul(player.influ.points.add(1).pow(1/3).mul(3).min(600*(player.influ.upgs[15]?100:1)));//IU2,IU15
     return ans;
 }
 function get_birt_sc2(){

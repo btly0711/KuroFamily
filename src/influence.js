@@ -16,9 +16,13 @@ function get_pending_influ(){
     let raw_influ = eff_cats.div(4e7).pow(0.5);
     if(player.influ.upgs[14]){
         if(player.family.cats[12]) raw_influ = raw_influ.mul(player.family.cats[12].div(1e12).add(1).pow(0.5));
-        if(player.family.cats[13]) raw_influ = raw_influ.mul(player.family.cats[13].div(1e12).add(1).pow(0.75));
-        if(player.family.cats[14]) raw_influ = raw_influ.mul(player.family.cats[14].div(1e12).add(1).pow(1.0));
-    }//IU14[WIP:踏浪高等 巅峰等待平衡]
+        if(player.family.cats[13]) raw_influ = raw_influ.mul(player.family.cats[13].div(1e12).add(1).pow(0.5));
+        if(player.family.cats[14]) raw_influ = raw_influ.mul(player.family.cats[14].div(1e12).add(1).pow(0.5));
+    }//IU14[WIP:踏浪巅峰等待平衡]
+
+
+    if(player.achievement.list[40]) raw_influ = raw_influ.mul((new Decimal(1.01)).pow(player.achievement.total));
+
     return raw_influ.floor();
 }
 function try_influ_reset(){
@@ -51,7 +55,7 @@ function commit_influ_reset(){
 window.try_influ_reset = try_influ_reset;
 window.cancel_influ_reset = cancel_influ_reset;
 window.commit_influ_reset = commit_influ_reset;
-const influ_miles = [0,1,3,6,10,15,20];
+const influ_miles = [0,1,3,6,10,15,20,35];
 function influ_reset(){
     if(get_pending_influ().lte(0)){
         showAchievementToast([`[潮汐级巅峰]不足.`,`无法获取任何影响力，重置已取消。`],"battle-toast-lose");
@@ -101,7 +105,7 @@ function reset_explore(){
     renderExploreLocation();
 }
 function reset_building(){
-    player.build.wt = {status:'none',progress:new Decimal(0),prog_max:new Decimal(1)};
+    if(!player.influ.miles[7]) player.build.wt = {status:'none',progress:new Decimal(0),prog_max:new Decimal(1)};
     let tda_lv = new Decimal(0);
     if(player.influ.miles[2]) tda_lv = player.build.level.tda.min(player.influ.times);//保留一些乱时
     player.build.level.tda = tda_lv;
@@ -154,15 +158,15 @@ const INFLU_UPG = [
     [7,new Decimal(750),"[IU7]土木协同","建设工时以递减速度提升自己"],
     [8,new Decimal(2025),"[IU8]厚土之下","解锁家族炼丹房，可以产出厚土丹提升2境突破率"],
     [9,new Decimal(4096),"[IU9]族域扩张","超过[荒兽森林-4]的探索进度延后生育二重软上限"],
-    [10,new Decimal(32767),"[IU10]不灭真猫","影响力重置后保留100名微尘级初级小猫"],
+    [10,new Decimal(32767),"[IU10]不灭真猫","影响力重置后保留100名微尘级初级小猫;解锁更多影响力升级"],
     [11,new Decimal(72000),"[IU11]巅峰法环","超过1兆的大地级巅峰小猫加强厚土丹效果"],
     [12,new Decimal(96000),"[IU12]灵田与矿洞","每游戏年自动获取通过的最高区域1%灵矿|灵药"],
     [13,new Decimal(12e4),"[IU13]量子波动猫","出现※标识，进入不稳定状态的小猫境界数提升战力"],
     [14,new Decimal(24e4),"[IU14]“乘”风踏浪","踏浪级小猫每境界都提供一个影响力独立乘区"],
-    [15,new Decimal(23333333),"[IU15]建筑专武","解锁家族炼器室[WIP/V0.20]"],
+    [15,new Decimal(864e4),"[IU15]建筑专武","解锁家族炼器室，IU2的硬上限延后100x"],
 ];
 function custom_influ_upg_effect(IU_pos){
-    if(IU_pos==2) return `当前效果:${format_number(player.influ.points)} 影响力 ->  ${format_number(player.influ.points.add(1).pow(1/3).mul(3).min(600))}x ${player.influ.points.add(1).pow(1/3).mul(3).gte(600)?"[已达硬上限]":""}`;
+    if(IU_pos==2) return `当前效果:${format_number(player.influ.points)} 影响力 ->  ${format_number(player.influ.points.add(1).pow(1/3).mul(3).min(600*(player.influ.upgs[15]?100:1)))}x ${player.influ.points.add(1).pow(1/3).mul(3).gte(600*(player.influ.upgs[15]?100:1))?"[已达硬上限]":""}`;
 
     if(IU_pos==7) return`当前效果: ${format_number(player.family.stats.wh.mul(player.work.build))} 建筑工时 ->  ${format_number(player.family.stats.wh.mul(player.work.build).add(1).ln().pow(2).div(10).add(1))}x`;
 
@@ -172,7 +176,7 @@ function custom_influ_upg_effect(IU_pos){
 
     if(IU_pos==13) return `当前效果: ${player.family.unstable} 个不稳定境界 -> ${((player.family.unstable*0.3+1)*(player.family.unstable*0.3+1)).toFixed(2)}x战力倍数`;
 
-    if(IU_pos==14) return `踏浪级初等: ${format_number(new Decimal(0).max(player.family.cats[12]))} -> ${format_number(new Decimal(0).max(player.family.cats[12]).div(1e12).add(1).pow(0.5))}x`;//WIP:IU14 高等和巅峰等待平衡
+    if(IU_pos==14) return `踏浪级初等: ${format_number(new Decimal(0).max(player.family.cats[12]))} -> ${format_number(new Decimal(0).max(player.family.cats[12]).div(1e12).add(1).pow(0.5))}x ; 踏浪级高等: ${format_number(new Decimal(0).max(player.family.cats[13]))} -> ${format_number(new Decimal(0).max(player.family.cats[13]).div(1e12).add(1).pow(0.5))}x`;//WIP:IU14 高等和巅峰等待平衡
 
     return `[已解锁]`;
 }
@@ -212,6 +216,9 @@ function BuyInfluUpg(iu){
     if(iu==1) getAchievement(23);
     if(iu==2) getAchievement(24);
     if(iu==3) getAchievement(28);
+    if(iu==6) getAchievement(36);
+    if(iu==10) getAchievement(39);
+    if(iu==12) getAchievement(40);
 
     showAchievementToast([`购买了新的影响力升级！`,`[ ${INFLU_UPG[iu][2]} ]`],"influ-toast");
     RefreshLockedContent();

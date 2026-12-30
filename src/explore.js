@@ -42,7 +42,11 @@ const EXP_LOCATIONS = [
 ['结界湖 - 1',new Decimal(2592e20),new Decimal(11.7),12,"barrierlake_location",new Decimal(22.646e20),new Decimal(7.8770e20)],
 ['结界湖 - 2',new Decimal(20736e20),new Decimal(12.75),12,"barrierlake_location",new Decimal(223.05e20),new Decimal(95.515e20)],
 ['结界湖 - 3',new Decimal(16.5e24),new Decimal(13.85),12,"barrierlake_location",new Decimal(2183.89e20),new Decimal(1150.75e20)],
-['结界湖 - 4',new Decimal(1.157920892e77),new Decimal(15),13,"barrierlake_location",new Decimal(114514),new Decimal(114514)],
+['结界湖 - 4',new Decimal(148.5e24),new Decimal(15),13,"barrierlake_location",new Decimal(2.45e24),new Decimal(1.61e24)],
+['声律城废墟 - 1',new Decimal(1485e24),new Decimal(16.2),13,"melodyruin_location",new Decimal(30.82e24),new Decimal(25.47e24)],
+['声律城废墟 - 2',new Decimal(1.6335e28),new Decimal(17.4),13,"melodyruin_location",new Decimal(430.95e24),new Decimal(452.63e24)],
+['声律城废墟 - 3',new Decimal(19.602e28),new Decimal(18.7),13,"melodyruin_location",new Decimal(6630.26e24),new Decimal(8928.13e24)],
+['声律城废墟 - 4',new Decimal(1.157920892e77),new Decimal(20),14,"melodyruin_location",new Decimal(114514),new Decimal(114514)],
 ]
 //地点名,需求战力,环境乘数,解锁新境界,背景名,灵矿,灵药
 /*
@@ -115,6 +119,7 @@ function location_fight(){
             if(EP==4) getAchievement(10);
             if(EP==12) getAchievement(17);
             if(EP==26) getAchievement(35);
+            if(EP==29) getAchievement(38);
             
         }
         else{

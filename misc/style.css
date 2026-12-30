@@ -579,3 +579,12 @@ body{
     color:violet;
 	-webkit-text-stroke: 0.5px violet;
 }
+.barrierlake_location{
+    background:linear-gradient(to right,cyan,skyblue,lightblue,cyan,aliceblue,lightblue,cyan);
+    color:yellow;
+	-webkit-text-stroke: 0.5px orange;
+}
+.melodyruin_location{
+    background:linear-gradient(to right,#5b5951,darkgreen,#4d4c44,#5b5951,black,#5b5951,white,green,#5b5951);
+    color:lightgray;
+}
